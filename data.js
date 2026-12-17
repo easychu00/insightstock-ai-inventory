@@ -1,7 +1,12 @@
 (function (global) {
   'use strict';
 
-  var STORAGE_KEY = 'insightstock_state_v1';
+  /* 智库存 v2：数据保存在 Supabase PostgreSQL（public.app_state），
+     页面通过 REST API 读写，任何设备打开同一 URL 都看到同一份数据。 */
+
+  var API_URL = 'https://shqgqmcqnvqyppacoeti.supabase.co/rest/v1/app_state?id=eq.main&select=id,data,updated_at';
+  var API_KEY = 'sb_publishable_zvFpPCQViUYITcjsG8_maA_M4PHcKxS';
+  var STORAGE_LABEL = 'Supabase PostgreSQL · public.app_state';
   var uidSeq = 0;
 
   function uid(prefix) {
@@ -63,17 +68,10 @@
         var noise = 0.55 + rand() * 0.95;
         var qty = Math.max(0, Math.round(p.base * weekFactor * trend * noise));
         if (qty > 0) {
-          transactions.push({
-            id: uid('T'), productId: p.id, type: 'out', qty: qty,
-            date: iso(dateObj), note: '日常领用/销售'
-          });
+          transactions.push({ id: uid('T'), productId: p.id, type: 'out', qty: qty, date: iso(dateObj), note: '日常领用/销售' });
         }
         if ((59 - d) % 14 === 0 && d > 0) {
-          transactions.push({
-            id: uid('T'), productId: p.id, type: 'in',
-            qty: Math.round(p.base * 14 * 1.15),
-            date: iso(dateObj), note: '定期采购入库'
-          });
+          transactions.push({ id: uid('T'), productId: p.id, type: 'in', qty: Math.round(p.base * 14 * 1.15), date: iso(dateObj), note: '定期采购入库' });
         }
       }
     });
@@ -89,40 +87,63 @@
   }
 
   function isValidState(s) {
-    return s && Array.isArray(s.products) && Array.isArray(s.transactions) && s.products.length >= 0;
+    return s && Array.isArray(s.products) && Array.isArray(s.transactions);
   }
 
+  function clone(s) { return JSON.parse(JSON.stringify(s)); }
+  function headers(extra) {
+    var h = { apikey: API_KEY, Authorization: 'Bearer ' + API_KEY, 'Content-Type': 'application/json' };
+    if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+    return h;
+  }
+
+  var writeQueue = Promise.resolve();
+  var cache = null;
+
   var DataStore = {
-    STORAGE_KEY: STORAGE_KEY,
+    STORAGE_LABEL: STORAGE_LABEL,
+    API_URL: API_URL,
     uid: uid,
     iso: iso,
     todayISO: todayISO,
     dayOffset: dayOffset,
     seed: buildSeedState,
+
     load: function () {
-      try {
-        var raw = global.localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          if (isValidState(parsed)) {
-            if (!parsed.settings) parsed.settings = { forecastDays: 14, defaultLeadTime: 3 };
-            return parsed;
+      if (cache) return Promise.resolve(clone(cache));
+      return fetch(API_URL, { headers: headers(), cache: 'no-store' })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + r.statusText);
+          return r.json();
+        })
+        .then(function (rows) {
+          var s = rows && rows[0] && rows[0].data;
+          if (!isValidState(s)) {
+            s = buildSeedState();
+            return DataStore.save(s).then(function () { cache = s; return clone(s); });
           }
-        }
-      } catch (e) { /* fall through to demo data */ }
-      var fresh = buildSeedState();
-      DataStore.save(fresh);
-      return fresh;
+          cache = s;
+          return clone(s);
+        });
     },
+
     save: function (s) {
-      try { global.localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
-      catch (e) { console.warn('保存失败：', e); }
+      if (!isValidState(s)) return Promise.reject(new Error('数据结构不正确'));
+      cache = clone(s);
+      writeQueue = writeQueue.then(function () {
+        return fetch(API_URL, {
+          method: 'PATCH',
+          headers: headers({ Prefer: 'return=minimal' }),
+          body: JSON.stringify({ data: s, updated_at: new Date().toISOString() })
+        });
+      }).then(function (r) {
+        if (!r.ok) throw new Error('保存失败：HTTP ' + r.status + ' ' + r.statusText);
+      });
+      return writeQueue;
     },
-    reset: function () {
-      var fresh = buildSeedState();
-      DataStore.save(fresh);
-      return fresh;
-    },
+
+    reset: function () { return buildSeedState(); },
+
     toJSON: function (s) { return JSON.stringify(s, null, 2); },
     parse: function (text) {
       var parsed = JSON.parse(text);
