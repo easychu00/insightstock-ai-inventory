@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智库存 · 小型进销存与AI预测系统</title>
+  <meta name="description" content="基于低代码理念的小型进销存系统，集成AI销量预测与智能补货提醒" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">智</div>
+        <div class="brand-text">
+          <div class="brand-name">智库存</div>
+          <div class="brand-sub">InsightStock</div>
+        </div>
+      </div>
+      <div class="nav-caption">工作台</div>
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-icon">▦</span><span>数据概览</span></button>
+        <button class="nav-item" data-view="products"><span class="nav-icon">▤</span><span>商品管理</span></button>
+        <button class="nav-item" data-view="transactions"><span class="nav-icon">⇄</span><span>出入库记录</span></button>
+      </nav>
+      <div class="nav-caption">智能分析</div>
+      <nav class="nav" id="nav-ai">
+        <button class="nav-item" data-view="forecast"><span class="nav-icon">◈</span><span>AI 销量预测</span></button>
+        <button class="nav-item" data-view="replenish"><span class="nav-icon">◇</span><span>智能补货提醒</span></button>
+      </nav>
+      <div class="nav-caption">系统</div>
+      <nav class="nav" id="nav-sys">
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span><span>数据管理</span></button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="foot-dot"></div>
+        <div>
+          <div class="foot-title">低代码课程作品</div>
+          <div class="foot-sub">v1.0 · 本地数据版</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menu-toggle" aria-label="菜单">☰</button>
+          <div>
+            <h1 class="page-title" id="page-title">数据概览</h1>
+            <p class="page-sub" id="page-sub">经营全貌一屏掌握</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="today" id="today"></div>
+          <button class="btn btn-ghost" id="export-quick">导出数据</button>
+          <button class="btn btn-primary" id="quick-add">+ 新增记录</button>
+        </div>
+      </header>
+      <main class="content" id="content"></main>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root"></div>
+
+  <script src="data.js"></script>
+  <script src="forecast.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

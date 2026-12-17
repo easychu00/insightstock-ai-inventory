@@ -1,0 +1,10 @@
+{
+  "name": "insightstock-ai-inventory",
+  "version": "1.0.0",
+  "private": true,
+  "description": "小型进销存系统 + AI 销量预测与补货提醒 —— 《低代码开发实践》课程作品",
+  "scripts": {
+    "dev": "npx serve .",
+    "start": "npx serve ."
+  }
+}
