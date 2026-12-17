@@ -53,6 +53,11 @@ npx serve .
 
 项目为纯静态站点，可直接部署到 Vercel / Netlify / GitHub Pages，无需构建步骤。数据层通过 Supabase REST API 读写 `public.app_state` 表，使用 publishable key + RLS 策略保障安全。
 
+## 在线演示
+
+- 主站点：https://insightstock-ai-inventory-v2.vercel.app/
+- 备用站点：https://insightstock-ai-inventory.vercel.app/
+
 ## 技术栈
 
 HTML5 + CSS3 + 原生 JavaScript（ES6+），SVG 手绘图表，Supabase PostgreSQL 云端持久化，零前端构建依赖。
