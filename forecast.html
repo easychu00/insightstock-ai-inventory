@@ -1,1 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智库存 · AI 销量预测 | InsightStock</title>
+  <meta name="description" content="基于低代码理念的小型进销存系统，云端数据库 + AI 销量预测与智能补货提醒" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-view="forecast">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">智</div>
+        <div class="brand-text">
+          <div class="brand-name">智库存</div>
+          <div class="brand-sub">InsightStock</div>
+        </div>
+      </div>
+      <div class="nav-caption">工作台</div>
+      <nav class="nav">
+        <a class="nav-item" href="index.html" data-nav="dashboard"><span class="nav-icon">▦</span><span>数据概览</span></a>
+        <a class="nav-item" href="products.html" data-nav="products"><span class="nav-icon">▤</span><span>商品管理</span></a>
+        <a class="nav-item" href="transactions.html" data-nav="transactions"><span class="nav-icon">⇄</span><span>出入库记录</span></a>
+      </nav>
+      <div class="nav-caption">智能分析</div>
+      <nav class="nav">
+        <a class="nav-item active" href="forecast.html" data-nav="forecast"><span class="nav-icon">◈</span><span>AI 销量预测</span></a>
+        <a class="nav-item" href="replenish.html" data-nav="replenish"><span class="nav-icon">◇</span><span>智能补货提醒</span></a>
+      </nav>
+      <div class="nav-caption">系统</div>
+      <nav class="nav">
+        <a class="nav-item" href="settings.html" data-nav="settings"><span class="nav-icon">⚙</span><span>数据管理</span></a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="foot-dot"></div>
+        <div>
+          <div class="foot-title">低代码课程作品</div>
+          <div class="foot-sub">v2.0 · 云端数据库版</div>
+        </div>
+      </div>
+    </aside>
 
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menu-toggle" aria-label="菜单">☰</button>
+          <div>
+            <h1 class="page-title" id="page-title">AI 销量预测</h1>
+            <p class="page-sub" id="page-sub">三模型自动回测选优，预判未来需求</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="today" id="today"></div>
+          <button class="btn btn-ghost" data-action="export-json">导出数据</button>
+          <button class="btn btn-primary" data-action="add-transaction">+ 新增记录</button>
+        </div>
+      </header>
+      <main class="content" id="content"><div class="card"><p class="note">正在从云端数据库读取数据…</p></div></main>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root"></div>
+
+  <script src="data.js"></script>
+  <script src="forecast.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
