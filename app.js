@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  var state = DataStore.load();
-  var currentView = 'dashboard';
+  var state = null;
+  var currentView = document.body.getAttribute('data-view') || 'dashboard';
   var horizon = 14;
   var forecastProductId = null;
   var filters = { productSearch: '', category: '', txType: 'all', txProduct: '' };
@@ -31,7 +31,10 @@
   }
   function money(v) { return '¥' + fmt(v, 2); }
   function num(v) { return Number(v) || 0; }
-  function save() { DataStore.save(state); }
+  function save() {
+    if (!state) return;
+    DataStore.save(state).catch(function (err) { toast('数据同步失败：' + err.message, 'err'); });
+  }
   function productById(id) {
     return state.products.filter(function (p) { return p.id === id; })[0];
   }
@@ -373,7 +376,7 @@
     html += '<div class="card"><div class="card-head"><h3 class="card-title">演示数据</h3><span class="badge gray">可重置</span></div>' +
       '<p class="note">系统首次打开会自动生成 10 种办公用品与近 60 天的模拟出入库流水（确定性随机种子，结果可复现）。重置将恢复初始演示数据。</p>' +
       '<div class="divider"></div>' +
-      '<p class="note">数据保存在浏览器 localStorage（键名 <b>' + DataStore.STORAGE_KEY + '</b>），不会上传到任何服务器。清除浏览器数据会一并删除。</p>' +
+      '<p class="note">数据保存在云数据库 <b>' + esc(DataStore.STORAGE_LABEL) + '</b>，所有页面与设备共享同一份数据；刷新或换电脑不会丢失。</p>' +
       '<div style="margin-top:18px"><button class="btn btn-danger" data-action="reset-data">恢复演示数据</button></div></div></div>';
     return html;
   }
@@ -391,8 +394,8 @@
     var meta = VIEW_META[currentView];
     $('#page-title').textContent = meta.title;
     $('#page-sub').textContent = meta.sub;
-    $$('[data-view]').forEach(function (b) {
-      b.classList.toggle('active', b.getAttribute('data-view') === currentView);
+    $$('[data-nav]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-nav') === currentView);
     });
     $('#content').innerHTML = VIEWS[currentView]();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -523,7 +526,7 @@
     if (a === 'modal-close') { closeModal(); return; }
     if (a === 'modal-confirm') { if (pendingConfirm && pendingConfirm() !== false) { /* modal closes inside handler */ } return; }
 
-    if (a === 'nav') { currentView = el.getAttribute('data-view'); $('#sidebar').classList.remove('open'); render(); return; }
+    if (a === 'nav') { window.location.href = el.getAttribute('data-href'); return; }
     if (a === 'quick-add') { transactionModal(); return; }
     if (a === 'add-product') { productModal(null); return; }
     if (a === 'edit-product') { productModal(productById(id)); return; }
@@ -584,5 +587,10 @@
   $('#menu-toggle').addEventListener('click', function () { $('#sidebar').classList.toggle('open'); });
 
   $('#today').textContent = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
-  render();
+  DataStore.load().then(function (s) {
+    state = s;
+    render();
+  }).catch(function (err) {
+    $('#content').innerHTML = '<div class="card"><h3>数据加载失败</h3><p class="note">' + esc(err.message) + '</p><p class="note">请检查网络后刷新页面。</p></div>';
+  });
 })();
