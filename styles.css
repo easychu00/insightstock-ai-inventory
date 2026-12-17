@@ -64,7 +64,7 @@ button { cursor: pointer; }
   display: flex; align-items: center; gap: 11px;
   border: 0; background: transparent; color: #5b6480;
   padding: 11px 12px; border-radius: 10px; text-align: left;
-  width: 100%; transition: .16s;
+  width: 100%; transition: .16s; text-decoration: none; cursor: pointer;
 }
 .nav-item:hover { background: #f6f7fc; color: var(--ink); }
 .nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 650; }
